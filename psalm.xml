@@ -17,5 +17,6 @@
     </projectFiles>
     <issueHandlers>
         <RiskyTruthyFalsyComparison errorLevel="suppress" />
+        <ClassMustBeFinal errorLevel="suppress" />
     </issueHandlers>
 </psalm>
