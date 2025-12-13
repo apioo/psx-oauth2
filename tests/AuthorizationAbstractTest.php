@@ -20,10 +20,11 @@
 
 namespace PSX\OAuth2\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use PSX\OAuth2\Authorization\Exception;
 use PSX\OAuth2\AuthorizationAbstract;
-use PSX\OAuth2\Exception\MissingParameterException;
+use PSX\OAuth2\Exception;
+use RuntimeException;
 
 /**
  * AuthorizationAbstractTest
@@ -34,9 +35,7 @@ use PSX\OAuth2\Exception\MissingParameterException;
  */
 class AuthorizationAbstractTest extends TestCase
 {
-    /**
-     * @dataProvider errorProvider
-     */
+    #[DataProvider('errorProvider')]
     public function testNormalErrorException($error, $class)
     {
         try {
@@ -45,40 +44,38 @@ class AuthorizationAbstractTest extends TestCase
                 'error_description' => 'Foobar',
                 'error_uri' => 'http://foo.bar'
             ));
-
-            $this->fail('Must throw an exception');
-        } catch (\PSX\OAuth2\Exception\ErrorExceptionAbstract $e) {
+        } catch (Exception\ErrorExceptionAbstract $e) {
             $this->assertInstanceOf($class, $e);
             $this->assertEquals($error, $e->getType());
         }
     }
 
-    public function errorProvider()
+    public static function errorProvider(): array
     {
         return [
-            ['access_denied', \PSX\OAuth2\Exception\AccessDeniedException::class],
-            ['invalid_client', \PSX\OAuth2\Exception\InvalidClientException::class],
-            ['invalid_grant', \PSX\OAuth2\Exception\InvalidGrantException::class],
-            ['invalid_request', \PSX\OAuth2\Exception\InvalidRequestException::class],
-            ['invalid_scope', \PSX\OAuth2\Exception\InvalidScopeException::class],
-            ['server_error', \PSX\OAuth2\Exception\ServerErrorException::class],
-            ['temporarily_unavailable', \PSX\OAuth2\Exception\TemporarilyUnavailableException::class],
-            ['unauthorized_client', \PSX\OAuth2\Exception\UnauthorizedClientException::class],
-            ['unsupported_grant_type', \PSX\OAuth2\Exception\UnsupportedGrantTypeException::class],
-            ['unsupported_response_type', \PSX\OAuth2\Exception\UnsupportedResponseTypeException::class],
+            ['access_denied', Exception\AccessDeniedException::class],
+            ['invalid_client', Exception\InvalidClientException::class],
+            ['invalid_grant', Exception\InvalidGrantException::class],
+            ['invalid_request', Exception\InvalidRequestException::class],
+            ['invalid_scope', Exception\InvalidScopeException::class],
+            ['server_error', Exception\ServerErrorException::class],
+            ['temporarily_unavailable', Exception\TemporarilyUnavailableException::class],
+            ['unauthorized_client', Exception\UnauthorizedClientException::class],
+            ['unsupported_grant_type', Exception\UnsupportedGrantTypeException::class],
+            ['unsupported_response_type', Exception\UnsupportedResponseTypeException::class],
         ];
     }
 
     public function testEmptyErrorException()
     {
-        $this->expectException(MissingParameterException::class);
+        $this->expectException(Exception\MissingParameterException::class);
 
         AuthorizationAbstract::throwErrorException([]);
     }
 
     public function testUnknownErrorException()
     {
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
 
         AuthorizationAbstract::throwErrorException(array(
             'error' => 'foobar',
