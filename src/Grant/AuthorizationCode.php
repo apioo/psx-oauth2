@@ -36,13 +36,15 @@ class AuthorizationCode implements GrantInterface
     private ?string $redirectUri;
     private ?string $clientId;
     private ?string $clientSecret;
+    private ?string $codeVerifier;
 
-    public function __construct(string $code, ?string $redirectUri = null, ?string $clientId = null, ?string $clientSecret = null)
+    public function __construct(string $code, ?string $redirectUri = null, ?string $clientId = null, ?string $clientSecret = null, ?string $codeVerifier = null)
     {
         $this->code = $code;
         $this->redirectUri = $redirectUri;
         $this->clientId = $clientId;
         $this->clientSecret = $clientSecret;
+        $this->codeVerifier = $codeVerifier;
     }
 
     public function getGrantType(): string
@@ -70,6 +72,16 @@ class AuthorizationCode implements GrantInterface
         return $this->clientSecret;
     }
 
+    /**
+     * PKCE code verifier
+     *
+     * @see https://www.rfc-editor.org/rfc/rfc7636
+     */
+    public function getCodeVerifier(): ?string
+    {
+        return $this->codeVerifier;
+    }
+
     public function toArray(): array
     {
         $data = [
@@ -79,6 +91,10 @@ class AuthorizationCode implements GrantInterface
 
         if (!empty($this->redirectUri)) {
             $data['redirect_uri'] = $this->redirectUri;
+        }
+
+        if (!empty($this->codeVerifier)) {
+            $data['code_verifier'] = $this->codeVerifier;
         }
 
         return $data;

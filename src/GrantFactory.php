@@ -40,7 +40,8 @@ class GrantFactory
                     $parameters['code'] ?? throw new MissingParameterException('Parameter code is missing'),
                     $parameters['redirect_uri'] ?? null,
                     $parameters['client_id'] ?? null,
-                    $parameters['client_secret'] ?? null
+                    $parameters['client_secret'] ?? null,
+                    $parameters['code_verifier'] ?? null
                 );
 
             case 'client_credentials':
